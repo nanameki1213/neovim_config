@@ -78,9 +78,24 @@ return {
 		},
 		config = function()
 			require("mason").setup()
+			-- npm でインストールするサーバー。npm が無い環境では起動時の自動インストールから外す
+			-- (入れようとして毎回 "failed to install" が出るのを防ぐ)
+			local npm_servers = {
+				pyright = true,
+				ts_ls = true,
+				bashls = true,
+				jsonls = true,
+				yamlls = true,
+				dockerls = true,
+			}
+			local has_npm = vim.fn.executable("npm") == 1
+			local auto_install = vim.tbl_filter(function(s)
+				return has_npm or not npm_servers[s]
+			end, servers)
+
 			require("mason-lspconfig").setup({
 				-- イメージに焼き込み済みのはずだが、足りなければ起動時に入れる
-				ensure_installed = servers,
+				ensure_installed = auto_install,
 				automatic_enable = servers,
 			})
 
